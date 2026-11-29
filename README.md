@@ -32,3 +32,4 @@ Why? Because I LOVE Miku! Duh
 
 ## JSON version
 There is a [json version](https://github.com/Ankumeah/website/tree/theme/json) of this if you want it for some reason
+tho it does not have all the stuff from this version (just projects)
