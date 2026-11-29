@@ -4,9 +4,7 @@
 <head>
   <title>Ankumeah</title>
 
-  <link rel="stylesheet" href="styles.css">
-  <script src="components.js"></script>
-  <script src="script.js"></script>
+  <style>{{.Styles}}</style>
 </head>
 
 <body>
@@ -43,7 +41,18 @@
   <br>
 
   <h2>What I do</h2>
-  <div id="projects"></div>
+  <div id="projects">
+    {{range .Projects}}
+    <div class="project">
+      <img src={{.Img}}>
+      <h2>{{.Title}}</h2>
+      <a href={{.URL}} target="_blank">Repository</a>
+      <p>{{.Text}}</p>
+    </div>
+    {{else}}
+    <p>No projects (for now)</p>
+    {{end}}
+  </div>
   <br>
 
   <h2>Contact me</h2>
