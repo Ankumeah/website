@@ -2,44 +2,24 @@ package main
 
 import (
 	_ "embed"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"html/template"
 	"io"
 	"net/http"
 	"os"
 )
 
 type Project struct {
-	Img   template.URL
-	Title string
-	URL   string
-	Text  string
+	Img   *string `json:"logo"`
+	Title string  `json:"title"`
+	URL   string  `json:"url"`
+	Text  string  `json:"text"`
 }
 
 var out = os.Stdout
 var client = http.Client{}
 
-//go:embed no-logo.png
-var noLogo []byte
-
-//go:embed logo.png
-var logo []byte
-
-//go:embed styles.css
-var styles []byte
-
-var noLogoBase64 = "data:image/png;base64," + base64.StdEncoding.EncodeToString(noLogo)
-var logoBase64 = "data:image/png;base64," + base64.StdEncoding.EncodeToString(logo)
-
 func main() {
-	index, err := template.ParseFiles("index.tmpl")
-	if err != nil {
-		fmt.Printf("Error parsing file: %v\n", err)
-		os.Exit(1)
-	}
-
 	projs := []Project{}
 	for _, project := range projects {
 		text := getDesp(project)
@@ -49,25 +29,14 @@ func main() {
 			Title: project,
 			URL:   "github.com/Ankumeah/" + project,
 			Text:  text,
-			Img:   template.URL(img),
+			Img:   img,
 		}
 
 		projs = append(projs, proj)
 	}
 
-	if err := index.Execute(
-		out,
-		struct {
-			Projects []Project
-			Styles   template.CSS
-			Logo     template.URL
-		}{
-			projs,
-			template.CSS(styles),
-			template.URL(logoBase64),
-		},
-	); err != nil {
-		fmt.Printf("Error executing file: %v\n", err)
+	if err := json.NewEncoder(out).Encode(projs); err != nil {
+		fmt.Printf("Error writing json: %v\n", err)
 		os.Exit(1)
 	}
 }
@@ -98,7 +67,7 @@ func getDesp(project string) string {
 	return body.Description
 }
 
-func getLogo(project string) (logo string) {
+func getLogo(project string) *string {
 	resp, err := client.Get("https://raw.githubusercontent.com/Ankumeah/" + project + "/refs/heads/master/logo.png")
 	if err != nil {
 		fmt.Printf("Error getting logo: %v\n", err)
@@ -106,21 +75,18 @@ func getLogo(project string) (logo string) {
 	}
 	defer resp.Body.Close()
 
-	switch resp.StatusCode {
-	case http.StatusOK:
-		data, err := io.ReadAll(resp.Body)
+	if resp.StatusCode == http.StatusOK {
 		if err != nil {
 			fmt.Printf("Error reading logo: %v\n", err)
 			os.Exit(1)
 		}
 
-		logo = "data:image/png;base64," + base64.StdEncoding.EncodeToString(data)
-	case http.StatusNotFound:
-		logo = noLogoBase64
-	default:
+		return new("https://raw.githubusercontent.com/Ankumeah/" + project + "/refs/heads/master/logo.png")
+	} else if resp.StatusCode == http.StatusNotFound {
+		return nil
+	} else {
 		fmt.Printf("Error getting repo: %v\n", err)
 		os.Exit(1)
+		return nil // Make the compiler shut up
 	}
-
-	return
 }
