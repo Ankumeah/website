@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"sync"
 )
 
 type Project struct {
@@ -37,30 +36,20 @@ func main() {
 		os.Exit(1)
 	}
 
-	var mu sync.Mutex
-	var wg sync.WaitGroup
-
 	projs := []Project{}
 	for _, project := range projects {
-		wg.Go(
-			func() {
-				text := getDesp(project)
-				img := getLogo(project)
+		text := getDesp(project)
+		img := getLogo(project)
 
-				proj := Project{
-					Title: project,
-					URL:   "github.com/Ankumeah/" + project,
-					Text:  text,
-					Img:   template.URL(img),
-				}
+		proj := Project{
+			Title: project,
+			URL:   "github.com/Ankumeah/" + project,
+			Text:  text,
+			Img:   template.URL(img),
+		}
 
-				mu.Lock()
-				projs = append(projs, proj)
-				mu.Unlock()
-			},
-		)
+		projs = append(projs, proj)
 	}
-	wg.Wait()
 
 	if err := index.Execute(
 		out,
@@ -116,7 +105,7 @@ func getLogo(project string) (logo string) {
 			os.Exit(1)
 		}
 
-		logo = "data:image/png;base64," + base64.StdEncoding.EncodeToString([]byte(data))
+		logo = "data:image/png;base64," + base64.StdEncoding.EncodeToString(data)
 	case http.StatusNotFound:
 		logo = noLogoBase64
 	default:
