@@ -1,6 +1,7 @@
 package main
 
 var projects = []string{
+	"website",
 	"SourceFlame",
 	"NilSky",
 	"JSBEE",
