@@ -8,6 +8,12 @@ I do have another [personal "website"](https://ankumeah.github.io/bento/)
 but I wanted something minimal and plus I kinda got intrested
 in web dev so I decided to make another one
 
+And what would you know, this one turned out to be even worse. Yay
+Man web dev is just not for me huh?
+
+## Screenshot
+![screenshot](ss.png)
+
 ## How to run
 > [!NOTE]
 > Make sure go is installed
