@@ -1,5 +1,7 @@
 # website
 
+![logo](logo.png)
+
 A minimal personal website for me
 
 I do have another [personal "website"](https://ankumeah.github.io/bento/)
