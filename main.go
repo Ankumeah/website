@@ -24,10 +24,14 @@ var client = http.Client{}
 //go:embed no-logo.png
 var noLogo []byte
 
+//go:embed logo.png
+var logo []byte
+
 //go:embed styles.css
 var styles []byte
 
 var noLogoBase64 = "data:image/png;base64," + base64.StdEncoding.EncodeToString(noLogo)
+var logoBase64 = "data:image/png;base64," + base64.StdEncoding.EncodeToString(logo)
 
 func main() {
 	index, err := template.ParseFiles("index.tmpl")
@@ -56,7 +60,12 @@ func main() {
 		struct {
 			Projects []Project
 			Styles   template.CSS
-		}{projs, template.CSS(styles)},
+			Logo     template.URL
+		}{
+			projs,
+			template.CSS(styles),
+			template.URL(logoBase64),
+		},
 	); err != nil {
 		fmt.Printf("Error executing file: %v\n", err)
 		os.Exit(1)
